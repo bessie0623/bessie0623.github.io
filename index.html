@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兒童遊戲學習樂園</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;overflow-x:hidden}
+#app{width:100%;max-width:900px;min-height:600px;background:rgba(255,255,255,0.95);border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,0.3);padding:30px;position:relative;overflow:hidden}
+.page{display:none}.page.active{display:block}
+h1{font-size:2.5em;color:#333;text-align:center;margin-bottom:10px}
+h2{font-size:1.8em;color:#555;text-align:center;margin-bottom:20px}
+p{font-size:1.1em;color:#666;text-align:center;margin-bottom:15px}
+.btn{display:inline-block;padding:14px 32px;font-size:1.2em;border:none;border-radius:15px;cursor:pointer;transition:transform 0.2s;font-weight:bold;text-decoration:none}.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(0.95)}
+.btn-primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.btn-success{background:linear-gradient(135deg,#84fab0,#8fd3f4);color:#333}
+.btn-warning{background:linear-gradient(135deg,#f6d365,#fda085);color:#333}
+.btn-danger{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff}
+.btn-home{margin-bottom:20px;padding:10px 20px;font-size:1em;border-radius:10px;background:#eee;color:#555;border:2px solid #ddd}.btn-home:hover{background:#ddd}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+
+/* HOME */
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:20px 0}
+.game-card{background:linear-gradient(135deg,#f5f7fa,#c3cfe2);border-radius:20px;padding:25px;text-align:center;cursor:pointer;transition:transform 0.3s,box-shadow 0.3s;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+.game-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px rgba(0,0,0,0.2)}
+.game-card .icon{font-size:4em;display:block;margin-bottom:10px}
+.game-card .name{font-size:1.3em;font-weight:bold;color:#333;margin-bottom:5px}
+.game-card .desc{font-size:0.9em;color:#888}
+.creator{text-align:center;margin-top:25px;padding-top:15px;border-top:2px solid #eee;color:#999;font-size:0.95em}
+
+/* RACING */
+.race-area{position:relative;width:100%;height:350px;background:#eee;border-radius:20px;overflow:hidden;border:3px solid #ddd}
+.race-track{position:absolute;top:0;left:0;width:100%;height:100%}
+.race-lane{position:absolute;left:0;width:100%;height:50%;border-bottom:2px dashed #ccc;display:flex;align-items:center}
+.race-lane:first-child{border-bottom:2px dashed #ccc}
+.race-lane .label{position:absolute;left:10px;font-weight:bold;font-size:0.9em;color:#999;width:50px}
+.finish-line{position:absolute;right:0;top:0;width:20px;height:100%;background:repeating-linear-gradient(0deg,#000 0,#000 10px,#fff 10px,#fff 20px);opacity:0.5}
+.car{position:absolute;font-size:2.5em;transition:left 0.15s ease;z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3))}
+.car.player{left:0;top:10px}.car.ai{left:0;bottom:10px}
+.race-controls{text-align:center;margin-top:15px}
+.race-btn{width:120px;height:120px;border-radius:50%;font-size:1.8em;border:none;background:linear-gradient(135deg,#f6d365,#fda085);color:#fff;cursor:pointer;box-shadow:0 8px 25px rgba(253,160,133,0.5);transition:transform 0.1s;font-weight:bold}
+.race-btn:active{transform:scale(0.9)}.race-btn:disabled{opacity:0.5;cursor:not-allowed}
+.race-info{text-align:center;margin-bottom:10px;font-size:1.1em;color:#666}
+.race-progress{margin-top:10px;display:flex;gap:20px;justify-content:center}
+.race-progress div{flex:1;max-width:300px}.race-progress .bar{height:12px;background:#e0e0e0;border-radius:6px;overflow:hidden;margin-top:3px}
+.race-progress .bar-fill{height:100%;border-radius:6px;transition:width 0.15s ease}
+.race-progress .bar-fill.player-bg{background:linear-gradient(90deg,#667eea,#764ba2)}
+.race-progress .bar-fill.ai-bg{background:linear-gradient(90deg,#f093fb,#f5576c)}
+.race-hint{font-size:0.9em;color:#aaa;margin-top:8px}
+
+/* MEMORY */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:500px;margin:0 auto}
+.memory-card{aspect-ratio:1;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:2.8em;box-shadow:0 4px 10px rgba(0,0,0,0.15);transition:transform 0.4s,background 0.3s;user-select:none;position:relative;transform-style:preserve-3d}
+.memory-card .back,.memory-card .front{position:absolute;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:15px;backface-visibility:hidden}
+.memory-card .back{background:linear-gradient(135deg,#667eea,#764ba2);z-index:2}
+.memory-card .front{background:#fff;transform:rotateY(180deg);box-shadow:0 4px 10px rgba(0,0,0,0.1);border:2px solid #e0e0e0}
+.memory-card.flipped{transform:rotateY(180deg)}
+.memory-card.matched{transform:rotateY(180deg);opacity:0.7;cursor:default}
+.memory-card.matched .front{background:#e8f5e9;border-color:#84fab0}
+.memory-card.disabled{pointer-events:none}
+.memory-info{text-align:center;font-size:1.1em;color:#666;margin-bottom:15px}
+
+/* HIDE & SEEK */
+.hide-scene{position:relative;width:100%;height:380px;background:linear-gradient(180deg,#87CEEB 0%,#87CEEB 55%,#90EE90 55%,#90EE90 100%);border-radius:20px;overflow:hidden;border:3px solid #ddd;cursor:pointer}
+.hide-spot{position:absolute;width:90px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.2em;background:rgba(255,255,255,0.7);border-radius:15px;cursor:pointer;transition:transform 0.3s,background 0.3s;box-shadow:0 3px 10px rgba(0,0,0,0.1);border:2px solid transparent;user-select:none}
+.hide-spot:hover{transform:scale(1.1);z-index:5}
+.hide-spot .spot-label{font-size:0.3em;margin-top:2px;color:#666;font-weight:bold}
+.hide-spot.found{background:rgba(255,255,200,0.9);border-color:#84fab0;transform:scale(1.05)}
+.hide-spot.found .spot-label{color:#4CAF50}
+.hide-spot.empty-found{background:rgba(255,200,200,0.7);border-color:#ff6b6b}
+.hide-info{text-align:center;font-size:1.1em;color:#666;margin-bottom:10px}
+
+/* RESULT OVERLAY */
+.result-overlay{display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);border-radius:30px;z-index:100;justify-content:center;align-items:center;flex-direction:column}
+.result-overlay.show{display:flex}
+.result-box{background:#fff;border-radius:25px;padding:40px 50px;text-align:center;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn 0.5s ease}
+@keyframes popIn{0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.result-box h2{font-size:2em;margin-bottom:10px;color:#333}
+.result-box p{font-size:1.2em;color:#666;margin-bottom:20px}
+.result-box .btns{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+
+/* FIREWORKS CANVAS */
+#fireworks-canvas{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;pointer-events:none}
+#fireworks-canvas.active{display:block}
+
+/* REPORT PAGE */
+.report-content{max-width:650px;margin:0 auto;padding:20px;background:#f9f9ff;border-radius:20px;border:2px solid #e0e0ff}
+.report-content h3{font-size:1.3em;color:#667eea;margin-top:20px;margin-bottom:10px}
+.report-content p{font-size:1.05em;color:#555;line-height:1.8;text-align:left;margin-bottom:10px}
+.report-content ul{padding-left:20px;margin-bottom:15px}
+.report-content li{font-size:1.05em;color:#555;line-height:1.8;margin-bottom:5px}
+.report-sign{text-align:right;font-size:1.1em;color:#666;margin-top:25px;padding-top:15px;border-top:2px solid #e0e0ff}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+#app{padding:15px;border-radius:20px}
+h1{font-size:1.8em}.game-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.game-card{padding:15px}.game-card .icon{font-size:2.5em}
+.memory-grid{gap:8px}.memory-card{font-size:2em}
+.hide-spot{width:60px;height:60px;font-size:1.5em}
+.hide-scene{height:300px}
+.race-area{height:280px}
+.result-box{padding:25px;margin:15px}
+.race-btn{width:90px;height:90px;font-size:1.4em}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- FIREWORKS CANVAS -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- ========== HOME ========== -->
+  <div id="page-home" class="page active">
+    <h1>🎮 兒童遊戲學習樂園</h1>
+    <p style="color:#999;font-size:1.1em">快樂學習，開心成長！</p>
+    <div class="game-grid">
+      <div class="game-card" onclick="showPage('racing')">
+        <span class="icon">🏎️</span>
+        <div class="name">賽車比賽</div>
+        <div class="desc">按鍵加速，贏得比賽！</div>
+      </div>
+      <div class="game-card" onclick="showPage('memory')">
+        <span class="icon">🐾</span>
+        <div class="name">記憶動物翻牌</div>
+        <div class="desc">翻開配對，考驗記憶！</div>
+      </div>
+      <div class="game-card" onclick="showPage('hide')">
+        <span class="icon">🙈</span>
+        <div class="name">小動物躲貓貓</div>
+        <div class="desc">找出所有躲藏的小動物！</div>
+      </div>
+      <div class="game-card" onclick="showPage('report')">
+        <span class="icon">📝</span>
+        <div class="name">心得報告</div>
+        <div class="desc">學習心得分享</div>
+      </div>
+    </div>
+    <div class="creator">製作者：幼三丙．81410335．蔡夏瑄</div>
+  </div>
+
+  <!-- ========== RACING ========== -->
+  <div id="page-racing" class="page">
+    <div class="top-bar">
+      <button class="btn btn-home" onclick="showPage('home')">← 回到首頁</button>
+      <span style="font-weight:bold;color:#764ba2">🏎️ 賽車比賽</span>
+      <span></span>
+    </div>
+    <div class="race-info" id="race-status">準備好了嗎？按下按鈕加速！</div>
+    <div class="race-area" id="race-area">
+      <div class="race-track">
+        <div class="finish-line"></div>
+        <div class="race-lane" style="top:0">
+          <span class="label">🏁 你</span>
+          <div class="car player" id="player-car" style="left:5px">🚗</div>
+        </div>
+        <div class="race-lane" style="bottom:0">
+          <span class="label">🤖 AI</span>
+          <div class="car ai" id="ai-car" style="left:5px">🏎️</div>
+        </div>
+      </div>
+    </div>
+    <div class="race-progress">
+      <div><div>🚗 你</div><div class="bar"><div class="bar-fill player-bg" id="player-progress" style="width:0%"></div></div></div>
+      <div><div>🏎️ AI</div><div class="bar"><div class="bar-fill ai-bg" id="ai-progress" style="width:0%"></div></div></div>
+    </div>
+    <div class="race-controls">
+      <button class="race-btn" id="race-btn" ontouchstart="raceAccelerate()" onclick="raceAccelerate()">加速!</button>
+      <div class="race-hint">按空白鍵 / 點擊按鈕加速</div>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-primary" onclick="initRace()" style="font-size:1em;padding:8px 20px">🔄 重新開始</button>
+    </div>
+  </div>
+
+  <!-- ========== MEMORY ========== -->
+  <div id="page-memory" class="page">
+    <div class="top-bar">
+      <button class="btn btn-home" onclick="showPage('home')">← 回到首頁</button>
+      <span style="font-weight:bold;color:#764ba2">🐾 記憶動物翻牌遊戲</span>
+      <span></span>
+    </div>
+    <div class="memory-info" id="memory-status">翻開卡片，找到相同的動物！</div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div style="text-align:center;margin-top:15px">
+      <button class="btn btn-primary" onclick="initMemory()">🔄 重新開始</button>
+    </div>
+  </div>
+
+  <!-- ========== HIDE & SEEK ========== -->
+  <div id="page-hide" class="page">
+    <div class="top-bar">
+      <button class="btn btn-home" onclick="showPage('home')">← 回到首頁</button>
+      <span style="font-weight:bold;color:#764ba2">🙈 小動物躲貓貓</span>
+      <span></span>
+    </div>
+    <div class="hide-info" id="hide-status">點擊藏身處，找出所有小動物！</div>
+    <div class="hide-scene" id="hide-scene"></div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-primary" onclick="initHideSeek()">🔄 重新開始</button>
+    </div>
+  </div>
+
+  <!-- ========== REPORT ========== -->
+  <div id="page-report" class="page">
+    <div class="top-bar">
+      <button class="btn btn-home" onclick="showPage('home')">← 回到首頁</button>
+      <span style="font-weight:bold;color:#764ba2">📝 心得報告</span>
+      <span></span>
+    </div>
+    <div class="report-content">
+      <h3>🎯 學習目標</h3>
+      <p>透過遊戲的方式，讓幼兒在快樂中學習，培養觀察力、記憶力和反應能力。</p>
+      <h3>🎮 遊戲設計理念</h3>
+      <p>本學習樂園包含三種遊戲，分別訓練不同的能力：</p>
+      <ul>
+        <li><b>🏎️ 賽車比賽</b> — 訓練反應速度與手眼協調</li>
+        <li><b>🐾 記憶動物翻牌</b> — 訓練記憶力與專注力</li>
+        <li><b>🙈 小動物躲貓貓</b> — 訓練觀察力與耐心</li>
+      </ul>
+      <h3>💡 心得感想</h3>
+      <p>在製作這個學習網頁的過程中，我學到了如何用有趣的遊戲來幫助小朋友學習。每一個遊戲都有不同的學習目標，讓小朋友在玩的過程中不知不覺地進步。看到遊戲完成時的煙火效果，小朋友會更有成就感，也會更喜歡學習！</p>
+      <h3>🔧 技術運用</h3>
+      <p>使用 HTML、CSS 和 JavaScript 製作，包含動畫效果、遊戲邏輯和互動設計，所有遊戲都在一個網頁中完成，方便小朋友操作。</p>
+      <div class="report-sign">製作者：幼三丙．81410335．蔡夏瑄</div>
+    </div>
+  </div>
+
+  <!-- ========== RESULT OVERLAY ========== -->
+  <div class="result-overlay" id="result-overlay">
+    <div class="result-box">
+      <h2 id="result-title">🎉 恭喜完成！</h2>
+      <p id="result-msg">你好棒！</p>
+      <div class="btns">
+        <button class="btn btn-success" id="result-replay" onclick="resultReplay()">🔄 再玩一次</button>
+        <button class="btn btn-primary" onclick="showPage('home')">🏠 回到首頁</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== PAGE NAVIGATION =====
+let currentGame = null;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('result-overlay').classList.remove('show');
+  stopFireworks();
+  if (id === 'racing') initRace();
+  else if (id === 'memory') initMemory();
+  else if (id === 'hide') initHideSeek();
+  else if (id === 'home') stopFireworks();
+}
+
+// ===== FIREWORKS =====
+const canvas = document.getElementById('fireworks-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let fireworksAnimId = null;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y;
+    this.color = color;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.life = 1;
+    this.decay = Math.random() * 0.02 + 0.008;
+    this.size = Math.random() * 4 + 2;
+    this.gravity = 0.05;
+    this.trail = [];
+  }
+  update() {
+    this.trail.push({x:this.x, y:this.y});
+    if (this.trail.length > 5) this.trail.shift();
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += this.gravity;
+    this.vx *= 0.99;
+    this.life -= this.decay;
+  }
+  draw(ctx) {
+    for (let i = 0; i < this.trail.length; i++) {
+      const alpha = (i / this.trail.length) * this.life * 0.5;
+      ctx.beginPath();
+      ctx.arc(this.trail[i].x, this.trail[i].y, this.size * (i/this.trail.length) * 0.5, 0, Math.PI*2);
+      ctx.fillStyle = this.color.replace('1)', alpha + ')');
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI*2);
+    ctx.fillStyle = this.color.replace('1)', this.life + ')');
+    ctx.fill();
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = this.color;
+  }
+}
+
+function createFirework() {
+  const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+  const y = Math.random() * canvas.height * 0.5 + canvas.height * 0.1;
+  const colors = [
+    'rgba(255,50,50,1)', 'rgba(255,200,50,1)',
+    'rgba(50,255,50,1)', 'rgba(50,200,255,1)',
+    'rgba(255,100,255,1)', 'rgba(255,150,50,1)',
+    'rgba(255,255,50,1)', 'rgba(100,255,200,1)',
+    'rgba(255,80,80,1)', 'rgba(200,200,255,1)'
+  ];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const count = 60 + Math.floor(Math.random() * 40);
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle(x, y, color));
+  }
+}
+
+function animateFireworks() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update();
+    particles[i].draw(ctx);
+    if (particles[i].life <= 0) particles.splice(i, 1);
+  }
+  if (particles.length > 0 || canvas.classList.contains('active')) {
+    if (Math.random() < 0.08) createFirework();
+    if (Math.random() < 0.05) createFirework();
+    fireworksAnimId = requestAnimationFrame(animateFireworks);
+  } else {
+    stopFireworks();
+  }
+}
+
+function startFireworks() {
+  resizeCanvas();
+  canvas.classList.add('active');
+  canvas.style.display = 'block';
+  // Burst multiple at once
+  for (let i = 0; i < 5; i++) setTimeout(() => createFirework(), i * 200);
+  if (!fireworksAnimId) animateFireworks();
+}
+
+function stopFireworks() {
+  canvas.classList.remove('active');
+  canvas.style.display = 'none';
+  if (fireworksAnimId) { cancelAnimationFrame(fireworksAnimId); fireworksAnimId = null; }
+  particles = [];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ===== RESULT OVERLAY =====
+let resultReplayTarget = null;
+
+function showResult(title, msg, replayFn) {
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-overlay').classList.add('show');
+  resultReplayTarget = replayFn;
+  startFireworks();
+}
+
+function resultReplay() {
+  if (resultReplayTarget) resultReplayTarget();
+  document.getElementById('result-overlay').classList.remove('show');
+  stopFireworks();
+}
+
+// ===== RACING GAME =====
+let raceRunning = false;
+let raceFinished = false;
+let playerProgress = 0;
+let aiProgress = 0;
+let raceInterval = null;
+
+function initRace() {
+  stopRace();
+  playerProgress = 0; aiProgress = 0;
+  raceFinished = false; raceRunning = true;
+  document.getElementById('player-car').style.left = '5px';
+  document.getElementById('ai-car').style.left = '5px';
+  document.getElementById('player-progress').style.width = '0%';
+  document.getElementById('ai-progress').style.width = '0%';
+  document.getElementById('race-status').textContent = '準備好了嗎？按下按鈕加速！';
+  document.getElementById('race-btn').disabled = false;
+  document.getElementById('result-overlay').classList.remove('show');
+  stopFireworks();
+  // AI auto-advance
+  if (raceInterval) clearInterval(raceInterval);
+  raceInterval = setInterval(() => {
+    if (!raceRunning || raceFinished) return;
+    aiProgress += Math.random() * 2.5 + 0.5;
+    if (aiProgress >= 100) { aiProgress = 100; finishRace('ai'); }
+    updateRaceDisplay();
+  }, 100);
+}
+
+function stopRace() {
+  if (raceInterval) { clearInterval(raceInterval); raceInterval = null; }
+  raceRunning = false;
+}
+
+function raceAccelerate() {
+  if (!raceRunning || raceFinished) return;
+  playerProgress += Math.random() * 4 + 2;
+  if (playerProgress >= 100) { playerProgress = 100; finishRace('player'); }
+  updateRaceDisplay();
+  // visual feedback
+  const btn = document.getElementById('race-btn');
+  btn.style.transform = 'scale(0.85)';
+  setTimeout(() => btn.style.transform = '', 100);
+}
+
+function updateRaceDisplay() {
+  const areaWidth = document.getElementById('race-area').offsetWidth - 60;
+  document.getElementById('player-car').style.left = (5 + playerProgress * 0.9) + '%';
+  document.getElementById('ai-car').style.left = (5 + aiProgress * 0.9) + '%';
+  document.getElementById('player-progress').style.width = playerProgress + '%';
+  document.getElementById('ai-progress').style.width = aiProgress + '%';
+}
+
+function finishRace(winner) {
+  if (raceFinished) return;
+  raceFinished = true;
+  raceRunning = false;
+  document.getElementById('race-btn').disabled = true;
+  if (winner === 'player') {
+    document.getElementById('race-status').textContent = '🎉 你贏了！好厲害！';
+    document.getElementById('result-overlay').classList.remove('show');
+    showResult('🏆 恭喜你贏得賽車比賽！', '你的反應速度超快！繼續保持！', initRace);
+  } else {
+    document.getElementById('race-status').textContent = '😅 AI 贏了！再試一次吧！';
+    showResult('💪 加油！再試一次！', '多多練習，你一定可以贏過 AI！', initRace);
+  }
+}
+
+// Keyboard support for racing
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+    e.preventDefault();
+    if (document.getElementById('page-racing').classList.contains('active')) {
+      if (!raceFinished && raceRunning) raceAccelerate();
+    }
+  }
+});
+
+// ===== MEMORY GAME =====
+const ANIMALS = ['🐶','🐱','🐰','🐼','🦊','🐸','🐵','🐯'];
+let memoryCards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let memoryLocked = false;
+
+function initMemory() {
+  matchedPairs = 0; moves = 0; flippedCards = [];
+  memoryLocked = false;
+  document.getElementById('memory-status').textContent = '翻開卡片，找到相同的動物！ 已配對：0/8';
+  document.getElementById('result-overlay').classList.remove('show');
+  stopFireworks();
+  // Shuffle cards
+  let deck = [];
+  ANIMALS.forEach((a, i) => {
+    deck.push({id: i*2, animal: a, flipped: false, matched: false});
+    deck.push({id: i*2+1, animal: a, flipped: false, matched: false});
+  });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  memoryCards = deck;
+  renderMemory();
+}
+
+function renderMemory() {
+  const grid = document.getElementById('memory-grid');
+  grid.innerHTML = '';
+  memoryCards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'memory-card' + (card.flipped ? ' flipped' : '') + (card.matched ? ' matched' : '');
+    div.innerHTML = `<div class="back">❓</div><div class="front">${card.animal}</div>`;
+    if (!card.matched) div.onclick = () => flipCard(i);
+    grid.appendChild(div);
+  });
+}
+
+function flipCard(index) {
+  if (memoryLocked) return;
+  const card = memoryCards[index];
+  if (card.flipped || card.matched) return;
+  if (flippedCards.length >= 2) return;
+  card.flipped = true;
+  flippedCards.push(index);
+  renderMemory();
+  if (flippedCards.length === 2) {
+    memoryLocked = true;
+    moves++;
+    const idx1 = flippedCards[0], idx2 = flippedCards[1];
+    if (memoryCards[idx1].animal === memoryCards[idx2].animal) {
+      memoryCards[idx1].matched = true;
+      memoryCards[idx2].matched = true;
+      matchedPairs++;
+      document.getElementById('memory-status').textContent = '✅ 配對成功！ 已配對：' + matchedPairs + '/8';
+      flippedCards = [];
+      memoryLocked = false;
+      renderMemory();
+      if (matchedPairs === 8) {
+        setTimeout(() => showResult('🎉 你完成了記憶翻牌！', '記憶力超強！總共用了 ' + moves + ' 次', initMemory), 500);
+      }
+    } else {
+      document.getElementById('memory-status').textContent = '❌ 不相同，再試一次！ 已配對：' + matchedPairs + '/8';
+      setTimeout(() => {
+        memoryCards[idx1].flipped = false;
+        memoryCards[idx2].flipped = false;
+        flippedCards = [];
+        memoryLocked = false;
+        renderMemory();
+        document.getElementById('memory-status').textContent = '翻開卡片，找到相同的動物！ 已配對：' + matchedPairs + '/8';
+      }, 900);
+    }
+  }
+}
+
+// ===== HIDE & SEEK =====
+const HIDE_SPOTS = [
+  {name:'大樹',emoji:'🌳',x:5,y:15},
+  {name:'草叢',emoji:'🌿',x:25,y:25},
+  {name:'箱子',emoji:'📦',x:45,y:18},
+  {name:'花盆',emoji:'🪴',x:65,y:28},
+  {name:'小房子',emoji:'🏠',x:82,y:15},
+  {name:'水桶',emoji:'🪣',x:12,y:55},
+  {name:'帳篷',emoji:'🛖',x:38,y:58},
+  {name:'籃子',emoji:'🧺',x:58,y:50},
+  {name:'樹洞',emoji:'🪵',x:75,y:52},
+  {name:'草堆',emoji:'🌾',x:90,y:55}
+];
+const HIDE_ANIMALS = ['🐰','🐱','🐶','🐸','🐭'];
+let hideSpots = [];
+let hideFound = 0;
+
+function initHideSeek() {
+  hideFound = 0;
+  document.getElementById('hide-status').textContent = '點擊藏身處，找出所有小動物！（0/5）';
+  document.getElementById('result-overlay').classList.remove('show');
+  stopFireworks();
+  // Randomly assign animals to spots
+  let shuffled = [...HIDE_SPOTS].sort(() => Math.random() - 0.5);
+  let animalIdx = 0;
+  hideSpots = HIDE_SPOTS.map((spot, i) => {
+    const hasAnimal = i < 5;
+    return {
+      ...spot,
+      hasAnimal: hasAnimal,
+      animalEmoji: hasAnimal ? HIDE_ANIMALS[animalIdx++] : null,
+      found: false,
+      checked: false
+    };
+  });
+  // Shuffle which spots have animals
+  for (let i = hideSpots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [hideSpots[i], hideSpots[j]] = [hideSpots[j], hideSpots[i]];
+  }
+  renderHide();
+}
+
+function renderHide() {
+  const scene = document.getElementById('hide-scene');
+  scene.innerHTML = '';
+  // Decorative elements
+  const sun = document.createElement('div');
+  sun.style.cssText = 'position:absolute;top:10px;right:20px;font-size:3.5em;opacity:0.8';
+  sun.textContent = '☀️';
+  scene.appendChild(sun);
+  // Clouds
+  for (let i = 0; i < 3; i++) {
+    const cloud = document.createElement('div');
+    cloud.style.cssText = `position:absolute;top:${5+i*12}px;left:${15+i*30}px;font-size:2em;opacity:0.6`;
+    cloud.textContent = '☁️';
+    scene.appendChild(cloud);
+  }
+  hideSpots.forEach((spot, i) => {
+    const div = document.createElement('div');
+    div.className = 'hide-spot';
+    if (spot.found) div.classList.add('found');
+    else if (spot.checked && !spot.hasAnimal) div.classList.add('empty-found');
+    const content = spot.found ? spot.animalEmoji : spot.emoji;
+    const label = spot.found ? (spot.emoji + ' ' + spot.name) : spot.name;
+    div.innerHTML = `<span style="font-size:1.2em">${content}</span><span class="spot-label">${label}</span>`;
+    div.style.left = spot.x + '%';
+    div.style.top = spot.y + '%';
+    div.onclick = () => checkHideSpot(i);
+    scene.appendChild(div);
+  });
+}
+
+function checkHideSpot(index) {
+  const spot = hideSpots[index];
+  if (spot.found || spot.checked) return;
+  spot.checked = true;
+  if (spot.hasAnimal) {
+    spot.found = true;
+    hideFound++;
+    document.getElementById('hide-status').textContent = '🎉 找到了' + spot.animalEmoji + '！ （' + hideFound + '/5）';
+    renderHide();
+    if (hideFound === 5) {
+      setTimeout(() => showResult('🎉 你找到了所有小動物！', '觀察力真厲害！全部 5 隻都找到了！', initHideSeek), 500);
+    }
+  } else {
+    document.getElementById('hide-status').textContent = '😅 這裡沒有小動物，再找找看！（' + hideFound + '/5）';
+    renderHide();
+  }
+}
+
+// ===== INIT ON LOAD =====
+initRace();
+initMemory();
+initHideSeek();
+</script>
+</body>
+</html>
